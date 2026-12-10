@@ -13,6 +13,9 @@ body{
 font-family:Arial,sans-serif;  
 background:#f4f6f8;  
 color:#222;  
+min-height:100vh;
+display:flex;
+flex-direction:column;
 }  
   
 header{  
@@ -229,7 +232,11 @@ color:#fff;
 .sidebar-link.social-tg:hover{color:#38bdf8;}
   
 .hero{  
-min-height:320px;  
+min-height:72vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
 padding:60px 20px;  
 text-align:center;  
 color:#fff;  
@@ -240,38 +247,50 @@ center/cover;
 }  
   
 .hero h1{  
-font-size:42px;  
+font-size:44px;  
 margin-bottom:12px;  
 }  
   
 .hero p{  
-font-size:18px;  
-margin-bottom:24px;  
+font-size:19px;  
+margin-bottom:26px;  
 }  
   
-#searchBox{  
+.search-input-box{  
 width:min(680px,92%);  
-padding:15px 20px;  
-border:0;  
+padding:15px 22px;  
+border:1px solid #ddd;  
 border-radius:35px;  
 outline:0;  
 font-size:16px;  
+box-shadow:0 4px 12px rgba(0,0,0,.15);
 }  
   
 .books-section{  
-padding:40px 5%;  
+padding:35px 5% 50px;  
+max-width:1150px;
+margin:0 auto;
+width:100%;
 }  
+
+.books-top-bar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:15px;
+margin-bottom:25px;
+}
   
 .section-title{  
-text-align:center;  
-font-size:30px;  
-margin-bottom:25px;  
+font-size:28px;  
+margin:0;
 }  
   
 #status{  
 text-align:center;  
 color:#666;  
-margin:15px;  
+margin:15px 0 22px;  
 font-size: 16px;
 }  
   
@@ -361,6 +380,7 @@ margin-top:1px;
 #bookDetailsPage{
 display:none;
 max-width:760px;
+width:100%;
 margin:30px auto;
 padding:0 15px 50px;
 }
@@ -375,7 +395,6 @@ cursor:pointer;
 display:inline-flex;
 align-items:center;
 gap:8px;
-margin-bottom:20px;
 box-shadow:0 2px 6px rgba(0,0,0,.08);
 }
 
@@ -384,6 +403,7 @@ background:#fff;
 border-radius:14px;
 overflow:hidden;
 box-shadow:0 4px 15px rgba(0,0,0,.15);
+margin-top:15px;
 }
 
 .book-page-cover{
@@ -435,7 +455,7 @@ color:#fff;
 font-size:16px;  
 font-weight:bold;  
 cursor:pointer;  
-display:flex;
+display:flex;  
 align-items:center;
 justify-content:center;
 gap:8px;
@@ -755,7 +775,7 @@ background:#111;
 color:#fff;  
 text-align:center;  
 padding:25px;  
-margin-top:30px;  
+margin-top:auto;  
 }  
   
 @media(max-width:600px){  
@@ -781,8 +801,8 @@ margin-top:30px;
   </div>
   <div class="sidebar-content">
     <div class="sidebar-section-title">Navigation</div>
-    <button class="sidebar-link" onclick="goBackToHome(); closeSidebar();">🏠 Home Page</button>
-    <button class="sidebar-link" onclick="scrollToBooks(); closeSidebar();">📖 All Books</button>
+    <button class="sidebar-link" onclick="showHomePage(); closeSidebar();">🏠 Home Page</button>
+    <button class="sidebar-link" onclick="showAllBooksPage(); closeSidebar();">📖 All Books</button>
 
     <div class="sidebar-section-title">Social Media</div>
     <a class="sidebar-link social-wa" href="https://whatsapp.com/channel/0029VaIPPUhChq6GnO1zAU1l" target="_blank">🟢 WhatsApp Channel</a>
@@ -798,7 +818,7 @@ margin-top:30px;
   <!-- LEFT: 3-LINE MENU + LOGO -->
   <div class="header-left">
     <button class="menu-toggle-btn" onclick="openSidebar()" title="Open Menu">☰</button>
-    <div class="logo" onclick="goBackToHome()">📚 Attari Books</div>  
+    <div class="logo" onclick="showHomePage()">📚 Attari Books</div>  
   </div>
 
   <!-- CENTER: LIVE DATE & TIME -->
@@ -820,24 +840,36 @@ margin-top:30px;
   </nav>  
 </header>  
 
-<!-- MAIN HOME CONTAINER -->
+<!-- 1. HOME PAGE VIEW (ONLY HERO + SEARCH, BOOKS HIDDEN) -->
 <div id="homePageContainer">
-<section class="hero">  
-<h1>Attari Books</h1>  
-<p>Your Digital Library</p>  
-<input id="searchBox" type="text" placeholder="Search books..." oninput="searchBooks()">
-</section>  
-
-<section class="books-section" id="books">  
-<h2 class="section-title">Latest Books</h2>  
-<div id="status">📚 Loading books...</div>  
-<div class="books-grid" id="booksGrid"></div>  
-</section>  
+  <section class="hero">  
+    <h1>Attari Books</h1>  
+    <p>Your Digital Library</p>  
+    <input id="homeSearchBox" class="search-input-box" type="text" placeholder="Search books..." oninput="handleHomeSearch()">
+  </section>  
 </div>
 
-<!-- DEDICATED FULL-PAGE BOOK VIEW -->
+<!-- 2. ALL BOOKS VIEW (OPENS FROM MENU -> ALL BOOKS, HERO HIDDEN) -->
+<div id="allBooksPage" style="display:none;">
+  <section class="books-section" id="books">  
+    <div class="books-top-bar">
+      <button class="back-btn" onclick="showHomePage()">← Back to Home</button>
+      <h2 class="section-title">All Books</h2>
+      <div style="width:120px;"></div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:20px;">
+      <input id="booksSearchBox" class="search-input-box" type="text" placeholder="Search in all books..." oninput="filterBooksList()">
+    </div>
+
+    <div id="status">📚 Loading books...</div>  
+    <div class="books-grid" id="booksGrid"></div>  
+  </section>  
+</div>
+
+<!-- 3. DEDICATED FULL-PAGE BOOK VIEW -->
 <div id="bookDetailsPage">
-  <button class="back-btn" onclick="goBackToHome()">← Back to All Books</button>
+  <button class="back-btn" onclick="showAllBooksPage()">← Back to All Books</button>
 
   <div class="book-page-card">
     <div class="book-page-cover" id="pageCover">📖 Loading cover...</div>
@@ -1012,17 +1044,52 @@ function closeSidebar(){
   document.getElementById("sidebarOverlay").style.display = "none";
 }
 
-function scrollToBooks(){
-  if(document.getElementById("bookDetailsPage").style.display === "block"){
-    goBackToHome();
+/* PAGE SWITCHING CONTROLS */
+function showHomePage(){
+  document.getElementById("homePageContainer").style.display = "block";
+  document.getElementById("allBooksPage").style.display = "none";
+  document.getElementById("bookDetailsPage").style.display = "none";
+  document.getElementById("homeSearchBox").value = "";
+  selectedDetailsBook = null;
+  window.history.pushState({}, "", window.location.pathname);
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+function showAllBooksPage(){
+  document.getElementById("homePageContainer").style.display = "none";
+  document.getElementById("bookDetailsPage").style.display = "none";
+  document.getElementById("allBooksPage").style.display = "block";
+  selectedDetailsBook = null;
+  
+  const searchInput = document.getElementById("booksSearchBox");
+  if(!searchInput.value.trim()){
+    displayBooks(allBooks);
   }
-  const el = document.getElementById("books");
-  if(el){
-    el.scrollIntoView({behavior: "smooth"});
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+/* SEARCH HANDLERS */
+function handleHomeSearch(){
+  const val = document.getElementById("homeSearchBox").value;
+  if(val.trim().length > 0){
+    showAllBooksPage();
+    const booksSearch = document.getElementById("booksSearchBox");
+    booksSearch.value = val;
+    booksSearch.focus();
+    filterBooksList();
   }
 }
 
-/* DUAL-LOCATION BOOK LOADER (Folder & Root Auto-Detect) */
+function filterBooksList(){
+  const value = document.getElementById("booksSearchBox").value.toLowerCase().trim();
+  if(!value){
+    displayBooks(allBooks);
+    return;
+  }
+  displayBooks(allBooks.filter(book => book.name.toLowerCase().includes(value)));
+}
+
+/* DUAL-LOCATION BOOK LOADER */
 async function loadBooks(){  
   const status = document.getElementById("status");  
   status.textContent = "📚 Loading books...";  
@@ -1187,6 +1254,7 @@ async function openBookDetails(bookIndex, updateHistory = true){
   selectedDetailsBook = book;  
 
   document.getElementById("homePageContainer").style.display = "none";  
+  document.getElementById("allBooksPage").style.display = "none";
   document.getElementById("bookDetailsPage").style.display = "block";  
   window.scrollTo({top: 0, behavior: "smooth"});  
 
@@ -1206,19 +1274,10 @@ async function openBookDetails(bookIndex, updateHistory = true){
   await updateBookViewCount(book.name);  
 }  
 
-function goBackToHome(){  
-  document.getElementById("bookDetailsPage").style.display = "none";  
-  document.getElementById("homePageContainer").style.display = "block";  
-  selectedDetailsBook = null;  
-  window.history.pushState({}, "", window.location.pathname);  
-}  
-
 window.addEventListener("popstate", () => {  
   const params = new URLSearchParams(window.location.search);  
   if(!params.get("view")){  
-    document.getElementById("bookDetailsPage").style.display = "none";  
-    document.getElementById("homePageContainer").style.display = "block";  
-    selectedDetailsBook = null;  
+    showHomePage();
   }  
 });  
 
@@ -1258,15 +1317,6 @@ function detailsShare(){
 function detailsRate(){  
   if(!selectedDetailsBook) return;  
   openReviewForBook(allBooks.indexOf(selectedDetailsBook));  
-}  
-
-function searchBooks(){  
-  const value = document.getElementById("searchBox").value.toLowerCase().trim();  
-  if(!value){  
-    displayBooks(allBooks);  
-    return;  
-  }  
-  displayBooks(allBooks.filter(book => book.name.toLowerCase().includes(value)));  
 }  
 
 /* SUPABASE VIEWS */  
