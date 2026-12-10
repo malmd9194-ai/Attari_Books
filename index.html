@@ -26,12 +26,28 @@ gap:12px;
 position:sticky;  
 top:0;  
 z-index:1000;
+flex-wrap:wrap;
 }  
 
 .header-left{
 display:flex;
 align-items:center;
 gap:14px;
+}
+
+/* LIVE DATE & TIME STYLING */
+.live-datetime{
+font-size:13px;
+color:#e2e8f0;
+background:#222;
+padding:6px 12px;
+border-radius:20px;
+border:1px solid #333;
+font-weight:bold;
+letter-spacing:0.3px;
+display:inline-flex;
+align-items:center;
+gap:6px;
 }
 
 /* 3-LINE HAMBURGER ICON */
@@ -419,7 +435,7 @@ color:#fff;
 font-size:16px;  
 font-weight:bold;  
 cursor:pointer;  
-display:flex;  
+display:flex;
 align-items:center;
 justify-content:center;
 gap:8px;
@@ -749,6 +765,7 @@ margin-top:30px;
 .book-info{padding:9px;}  
 .details-actions{gap:8px;}  
 .details-action{font-size:14px;min-height:58px;}  
+.live-datetime{font-size:11px;padding:4px 8px;}
 }  
 </style>  
 </head>  
@@ -783,6 +800,9 @@ margin-top:30px;
     <button class="menu-toggle-btn" onclick="openSidebar()" title="Open Menu">☰</button>
     <div class="logo" onclick="goBackToHome()">📚 Attari Books</div>  
   </div>
+
+  <!-- CENTER: LIVE DATE & TIME -->
+  <div class="live-datetime" id="liveDateTime">🕒 Loading...</div>
 
   <!-- RIGHT: SIGN IN / PROFILE -->
   <nav>  
@@ -932,6 +952,28 @@ let isRenderingPdf = false;
 if(typeof pdfjsLib !== "undefined"){  
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";  
 }  
+
+/* LIVE DATE & TIME FUNCTION */
+function updateLiveDateTime() {
+  const el = document.getElementById("liveDateTime");
+  if (!el) return;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+  const timeStr = now.toLocaleTimeString("en-IN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  });
+  el.textContent = `📅 ${dateStr} | 🕒 ${timeStr}`;
+}
+setInterval(updateLiveDateTime, 1000);
+updateLiveDateTime();
 
 function initializeSupabase(){  
   try{  
